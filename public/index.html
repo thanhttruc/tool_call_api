@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool Call Gemini API</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .result-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            border-left-color: #f44;
+            color: #c33;
+        }
+
+        .char-count {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Tool Call Gemini API</h1>
+            <p>Nhập đặc tả usecase và template để tạo kết quả với Gemini AI</p>
+        </div>
+        
+        <div class="content">
+            <form id="geminiForm">
+                <div class="form-group">
+                    <label for="usecase">Đặc tả Usecase *</label>
+                    <textarea 
+                        id="usecase" 
+                        name="usecase" 
+                        rows="6" 
+                        placeholder="Ví dụ: Tạo một email marketing để giới thiệu sản phẩm mới cho khách hàng..."
+                        required
+                    ></textarea>
+                    <div class="char-count"><span id="usecaseCount">0</span> ký tự</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="template">Template Đầu Ra *</label>
+                    <textarea 
+                        id="template" 
+                        name="template" 
+                        rows="8" 
+                        placeholder="Ví dụ: Tiêu đề: [tiêu đề email]&#10;Nội dung: [nội dung email]&#10;Call to action: [lời kêu gọi hành động]"
+                        required
+                    ></textarea>
+                    <div class="char-count"><span id="templateCount">0</span> ký tự</div>
+                </div>
+
+                <button type="submit" class="btn" id="submitBtn">
+                    Tạo Kết Quả với Gemini
+                </button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Đang xử lý với Gemini AI...</p>
+            </div>
+
+            <div class="result" id="result">
+                <h3>Kết Quả:</h3>
+                <div class="result-content" id="resultContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('geminiForm');
+        const usecaseTextarea = document.getElementById('usecase');
+        const templateTextarea = document.getElementById('template');
+        const submitBtn = document.getElementById('submitBtn');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const resultContent = document.getElementById('resultContent');
+        const usecaseCount = document.getElementById('usecaseCount');
+        const templateCount = document.getElementById('templateCount');
+
+        // Đếm ký tự
+        usecaseTextarea.addEventListener('input', () => {
+            usecaseCount.textContent = usecaseTextarea.value.length;
+        });
+
+        templateTextarea.addEventListener('input', () => {
+            templateCount.textContent = templateTextarea.value.length;
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const usecase = usecaseTextarea.value.trim();
+            const template = templateTextarea.value.trim();
+
+            if (!usecase || !template) {
+                alert('Vui lòng điền đầy đủ cả hai trường!');
+                return;
+            }
+
+            // Hiển thị loading
+            submitBtn.disabled = true;
+            loading.classList.add('show');
+            result.classList.remove('show');
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ usecase, template }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Có lỗi xảy ra');
+                }
+
+                // Hiển thị kết quả
+                resultContent.textContent = data.result;
+                result.classList.add('show');
+                result.classList.remove('error');
+
+            } catch (error) {
+                resultContent.textContent = `Lỗi: ${error.message}`;
+                result.classList.add('show', 'error');
+            } finally {
+            submitBtn.disabled = false;
+            loading.classList.remove('show');
+        }
+        });
+    </script>
+</body>
+</html>
+
