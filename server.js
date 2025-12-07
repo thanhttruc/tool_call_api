@@ -38,26 +38,21 @@ app.post('/api/generate', async (req, res) => {
         error: 'GEMINI_API_KEY chưa được cấu hình. Vui lòng tạo file .env và thêm GEMINI_API_KEY.'
       });
     }
-
     // Tạo prompt từ usecase và template
     const prompt = `
 Dựa trên đặc tả usecase và template đầu ra sau đây, hãy tạo kết quả phù hợp:
 
-**Đặc tả Usecase:**
+**Promt Gốc:**
 ${usecase}
-
 **Template Đầu Ra:**
 ${template}
-
 Hãy tạo kết quả theo đúng template và đáp ứng các yêu cầu trong usecase.
 `;
-
     // Gọi Gemini API
     const model = genAI.getGenerativeModel({ model: 'gemini-2.5-pro' });
     const result = await model.generateContent(prompt);
     const response = await result.response;
     const text = response.text();
-
     // Trả về kết quả
     res.json({
       success: true,
@@ -74,7 +69,6 @@ Hãy tạo kết quả theo đúng template và đáp ứng các yêu cầu tron
     });
   }
 });
-
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Server is running' });
